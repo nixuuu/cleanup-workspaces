@@ -1,0 +1,9 @@
+[package]
+name = "cleanup-workspaces"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+git2 = { version = "0.18", features = ["vendored-libgit2"] }
