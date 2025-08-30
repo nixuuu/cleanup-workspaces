@@ -8,6 +8,8 @@ mod format_bytes;
 mod find_repos;
 mod open_repo;
 mod remove_path;
+mod color;
+mod tree_render;
 
 use crate::args::Args;
 use crate::collect_candidates::collect_candidates;
@@ -16,6 +18,8 @@ use crate::format_bytes::format_bytes;
 use crate::find_repos::find_repos;
 use crate::open_repo::open_repo;
 use crate::remove_path::remove_path;
+use crate::color::color;
+use crate::tree_render::render_tree;
 
 fn main() -> Result<()> {
     let args = Args::parse();
@@ -37,7 +41,13 @@ fn main() -> Result<()> {
 
     if repos.is_empty() {
         if !args.quiet {
-            println!("No Git repositories found under {}.", args.path);
+            println!(
+                "{}",
+                color(
+                    "33",
+                    &format!("No Git repositories found under {}.", args.path)
+                )
+            );
         }
         return Ok(());
     }
@@ -70,9 +80,13 @@ fn main() -> Result<()> {
         total_estimated_size = total_estimated_size.saturating_add(repo_estimated);
 
         if !args.quiet {
-            println!("Repository: {}", repo_path.display());
+            println!(
+                "{} {}",
+                color("36;1", "Repository:"),
+                color("36", &repo_path.display().to_string())
+            );
             if sized.is_empty() {
-                println!("  No ignored files found.");
+                println!("  {}", color("2", "No ignored files found."));
             } else {
                 println!(
                     "  Found {} file(s) to remove{}:",
@@ -83,10 +97,15 @@ fn main() -> Result<()> {
                         " (ignored only)"
                     }
                 );
-                for (rel, _) in &sized {
-                    println!("    {}", rel.display());
+                let rel_paths: Vec<&std::path::Path> = sized.iter().map(|(p, _)| p.as_path()).collect();
+                for line in render_tree(&rel_paths) {
+                    println!("    {}", line);
                 }
-                println!("  Estimated reclaimable: {}", format_bytes(repo_estimated));
+                println!(
+                    "  {} {}",
+                    color("33", "Estimated reclaimable:"),
+                    color("33;1", &format_bytes(repo_estimated))
+                );
             }
         }
 
@@ -98,10 +117,19 @@ fn main() -> Result<()> {
                         total_removed += 1;
                         total_freed_size = total_freed_size.saturating_add(*sz);
                         if !args.quiet {
-                            println!("  Removed {}", rel.display());
+                            println!(
+                                "  {} {}",
+                                color("32", "Removed"),
+                                color("32;1", &rel.display().to_string())
+                            );
                         }
                     }
-                    Err(e) => eprintln!("  Failed to remove {}: {}", rel.display(), e),
+                    Err(e) => eprintln!(
+                        "  {} {}: {}",
+                        color("31", "Failed to remove"),
+                        color("31;1", &rel.display().to_string()),
+                        e
+                    ),
                 }
             }
         }
@@ -114,15 +142,19 @@ fn main() -> Result<()> {
     if !args.quiet {
         if args.yes {
             println!(
-                "Removed {} item(s) across repositories. Freed {}.",
-                total_removed,
-                format_bytes(total_freed_size)
+                "{} {} {} {}",
+                color("32;1", "Success:"),
+                color("32", &format!("removed {} item(s)", total_removed)),
+                color("32", "Freed"),
+                color("32;1", &format_bytes(total_freed_size))
             );
         } else {
             println!(
-                "Found {} candidate(s) across repositories. Estimated reclaimable: {}.",
-                total_candidates,
-                format_bytes(total_estimated_size)
+                "{} {} {} {}",
+                color("33;1", "Summary:"),
+                color("33", &format!("found {} candidate(s)", total_candidates)),
+                color("33", "Estimated reclaimable"),
+                color("33;1", &format_bytes(total_estimated_size))
             );
         }
     }
