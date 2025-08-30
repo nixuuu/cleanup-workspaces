@@ -19,11 +19,14 @@ Użycie
 cleanup-workspaces [PATH] [opcje]
 
 Argumenty:
-  PATH         ścieżka wewnątrz repo (domyślnie ".")
+  PATH         ścieżka wewnątrz repo (domyślnie ".").
+               Jeśli PATH nie jest repozytorium, narzędzie przeskanuje
+               ten katalog rekursywnie w poszukiwaniu zagnieżdżonych repo
+               Git i oczyści każde z nich.
 
 Opcje:
   -y, --yes    usuń pliki (bez tego tylko dry‑run)
-      --ignored  uwzględnij także pliki ignorowane (.gitignore)
+      --untracked  uwzględnij także pliki nieśledzone (domyślnie tylko ignorowane)
   -q, --quiet  mniej logów (tylko podsumowanie)
   -h, --help   pomoc
   -V, --version wersja
@@ -31,28 +34,40 @@ Opcje:
 
 Przykłady
 
-- Pokaż, co zostałoby usunięte w bieżącym repo (bez plików ignorowanych):
+- Pokaż, co zostałoby usunięte w bieżącym repo (domyślnie tylko ignorowane pliki):
 
 ```
 cleanup-workspaces
 ```
 
-- Usuń nieśledzone pliki (bez ignorowanych):
+- Usuń ignorowane pliki:
 
 ```
 cleanup-workspaces --yes
 ```
 
-- Usuń także pliki ignorowane (np. artefakty buildów):
+- Dodaj także pliki nieśledzone (obok ignorowanych):
 
 ```
-cleanup-workspaces --ignored --yes
+cleanup-workspaces --untracked --yes
 ```
 
 - Wskaż podkatalog wewnątrz repo:
 
 ```
 cleanup-workspaces path/to/subdir --yes
+
+- Przeskanuj katalog zawierający wiele repozytoriów i pokaż kandydatów (dry‑run):
+
+```
+cleanup-workspaces /path/to/workspaces
+```
+
+- Jak wyżej, ale usuń pliki:
+
+```
+cleanup-workspaces /path/to/workspaces --yes
+```
 ```
 
 Bezpieczeństwo
@@ -60,4 +75,3 @@ Bezpieczeństwo
 - Domyślnie uruchamiane w trybie dry‑run.
 - Nigdy nie dotyka katalogu `.git/`.
 - Działa tylko w repozytoriach z katalogiem roboczym (nie bare).
-

@@ -3,11 +3,11 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
 use git2::{Repository, Status, StatusOptions};
 
-pub fn collect_candidates(repo: &Repository, include_ignored: bool) -> Result<Vec<PathBuf>> {
+pub fn collect_candidates(repo: &Repository, include_untracked: bool) -> Result<Vec<PathBuf>> {
     let mut opts = StatusOptions::new();
-    opts.include_untracked(true)
-        .recurse_untracked_dirs(true)
-        .include_ignored(include_ignored);
+    opts.include_untracked(include_untracked)
+        .recurse_untracked_dirs(include_untracked)
+        .include_ignored(true);
 
     let statuses = repo.statuses(Some(&mut opts))?;
 
@@ -18,8 +18,8 @@ pub fn collect_candidates(repo: &Repository, include_ignored: bool) -> Result<Ve
     let mut files = Vec::new();
     for entry in statuses.iter() {
         let s = entry.status();
-        let is_untracked = s.intersects(Status::WT_NEW);
-        let is_ignored = include_ignored && s.intersects(Status::IGNORED);
+        let is_untracked = include_untracked && s.intersects(Status::WT_NEW);
+        let is_ignored = s.intersects(Status::IGNORED);
 
         if !(is_untracked || is_ignored) {
             continue;

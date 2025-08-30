@@ -15,9 +15,9 @@ pub struct Args {
     #[arg(long = "yes", short = 'y', action = ArgAction::SetTrue)]
     pub yes: bool,
 
-    /// Include ignored files (like build artifacts) as delete candidates
-    #[arg(long, action = ArgAction::SetTrue)]
-    pub ignored: bool,
+    /// Also include untracked files (in addition to ignored)
+    #[arg(long = "untracked", action = ArgAction::SetTrue)]
+    pub include_untracked: bool,
 
     /// Be quiet (only print summary)
     #[arg(long, short = 'q', action = ArgAction::SetTrue)]
