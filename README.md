@@ -1,90 +1,90 @@
 cleanup-workspaces
 
-Proste CLI w Rust do czyszczenia środowiska programistycznego – usuwa pliki nieśledzone przez Git. Domyślnie działa w trybie dry‑run (nic nie usuwa), wyświetla tylko listę kandydatów do usunięcia.
+A simple Rust CLI for cleaning development environments – removes files untracked by Git. By default, it runs in dry-run mode (doesn't delete anything), only displays a list of candidates for removal.
 
-Uwaga: narzędzie obsługuje obecnie tylko repozytoria Git.
+Note: the tool currently supports only Git repositories.
 
-Instalacja
+Installation
 
-- Wymagany jest Rust (cargo). Zbuduj i uruchom lokalnie:
+- Rust (cargo) is required. Build and run locally:
 
 ```
 cargo build --release
 ./target/release/cleanup-workspaces --help
 ```
 
-Użycie
+Usage
 
 ```
-cleanup-workspaces [PATH] [opcje]
+cleanup-workspaces [PATH] [options]
 
-Argumenty:
-  PATH         ścieżka wewnątrz repo (domyślnie ".").
-               Jeśli PATH nie jest repozytorium, narzędzie przeskanuje
-               ten katalog rekursywnie w poszukiwaniu zagnieżdżonych repo
-               Git i oczyści każde z nich.
+Arguments:
+  PATH         path inside repo (defaults to ".").
+               If PATH is not a repository, the tool will scan
+               this directory recursively looking for nested Git
+               repos and clean each of them.
 
-Opcje:
-  -y, --yes    usuń pliki (bez tego tylko dry‑run)
-      --untracked  uwzględnij także pliki nieśledzone (domyślnie tylko ignorowane)
-  -i, --interactive  interfejs TUI do wyboru repozytoriów; Enter usuwa wybrane, Esc anuluje
-  -q, --quiet  mniej logów (tylko podsumowanie)
-  -h, --help   pomoc
-  -V, --version wersja
+Options:
+  -y, --yes    delete files (without this, only dry-run)
+      --untracked  also include untracked files (by default only ignored)
+  -i, --interactive  TUI interface for selecting repositories; Enter deletes selected, Esc cancels
+  -q, --quiet  fewer logs (only summary)
+  -h, --help   help
+  -V, --version version
 ```
 
-Przykłady
+Examples
 
-- Pokaż, co zostałoby usunięte w bieżącym repo (domyślnie tylko ignorowane pliki):
+- Show what would be deleted in current repo (by default only ignored files):
 
 ```
 cleanup-workspaces
 ```
 
-- Usuń ignorowane pliki:
+- Delete ignored files:
 
 ```
 cleanup-workspaces --yes
 ```
 
-- Dodaj także pliki nieśledzone (obok ignorowanych):
+- Also add untracked files (alongside ignored):
 
 ```
 cleanup-workspaces --untracked --yes
 ```
 
-- Wskaż podkatalog wewnątrz repo:
+- Point to subdirectory inside repo:
 
 ```
 cleanup-workspaces path/to/subdir --yes
 ```
 
-- Przeskanuj katalog zawierający wiele repozytoriów i pokaż kandydatów (dry‑run):
+- Scan directory containing multiple repositories and show candidates (dry-run):
 
 ```
 cleanup-workspaces /path/to/workspaces
 ```
 
-- Jak wyżej, ale usuń pliki:
+- Same as above, but delete files:
 
 ```
 cleanup-workspaces /path/to/workspaces --yes
 ```
 
-Tryb interaktywny
+Interactive mode
 
-- Uruchom interfejs TUI, aby wybrać repozytoria do wyczyszczenia (posortowane malejąco wg rozmiaru do odzyskania):
+- Launch TUI interface to select repositories for cleaning (sorted descending by size to recover):
 
 ```
 cleanup-workspaces -i [PATH]
 ```
 
-- Sterowanie: strzałki góra/dół = nawigacja, spacja = zaznacz/odznacz, a = zaznacz wszystkie, n = odznacz wszystkie, Enter = potwierdź i usuń zaznaczone, Esc = anuluj (nic nie usuwa).
+- Controls: up/down arrows = navigation, space = select/deselect, a = select all, n = deselect all, Enter = confirm and delete selected, Esc = cancel (deletes nothing).
 
-- Flaga `--yes` jest ignorowana w trybie interaktywnym. Usuwanie następuje po wciśnięciu Enter w TUI. Wyjście klawiszem Esc kończy program kodem 0 bez zmian.
+- The `--yes` flag is ignored in interactive mode. Deletion happens after pressing Enter in TUI. Exiting with Esc key ends the program with code 0 without changes.
 
-Bezpieczeństwo
+Safety
 
-- Domyślnie uruchamiane w trybie dry‑run.
-- Nigdy nie dotyka katalogu `.git/`.
-- Działa tylko w repozytoriach z katalogiem roboczym (nie bare).
+- By default runs in dry-run mode.
+- Never touches the `.git/` directory.
+- Only works in repositories with working directory (not bare).
