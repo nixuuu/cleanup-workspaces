@@ -9,4 +9,3 @@ pub fn color(code: &str, text: &str) -> String {
     }
     format!("\x1b[{}m{}\x1b[0m", code, text)
 }
-

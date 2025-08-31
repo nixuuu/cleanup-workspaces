@@ -13,4 +13,3 @@ pub fn format_bytes(bytes: u64) -> String {
     // One decimal place for readability
     format!("{:.1} {}", value, UNITS[idx])
 }
-

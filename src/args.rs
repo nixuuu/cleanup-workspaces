@@ -19,6 +19,10 @@ pub struct Args {
     #[arg(long = "untracked", action = ArgAction::SetTrue)]
     pub include_untracked: bool,
 
+    /// Interactive TUI to select which repos to affect
+    #[arg(long, short = 'i', action = ArgAction::SetTrue)]
+    pub interactive: bool,
+
     /// Be quiet (only print summary)
     #[arg(long, short = 'q', action = ArgAction::SetTrue)]
     pub quiet: bool,

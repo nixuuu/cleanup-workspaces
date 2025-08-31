@@ -27,6 +27,7 @@ Argumenty:
 Opcje:
   -y, --yes    usuń pliki (bez tego tylko dry‑run)
       --untracked  uwzględnij także pliki nieśledzone (domyślnie tylko ignorowane)
+  -i, --interactive  interfejs TUI do wyboru repozytoriów; Enter usuwa wybrane, Esc anuluje
   -q, --quiet  mniej logów (tylko podsumowanie)
   -h, --help   pomoc
   -V, --version wersja
@@ -56,6 +57,7 @@ cleanup-workspaces --untracked --yes
 
 ```
 cleanup-workspaces path/to/subdir --yes
+```
 
 - Przeskanuj katalog zawierający wiele repozytoriów i pokaż kandydatów (dry‑run):
 
@@ -68,7 +70,18 @@ cleanup-workspaces /path/to/workspaces
 ```
 cleanup-workspaces /path/to/workspaces --yes
 ```
+
+Tryb interaktywny
+
+- Uruchom interfejs TUI, aby wybrać repozytoria do wyczyszczenia (posortowane malejąco wg rozmiaru do odzyskania):
+
 ```
+cleanup-workspaces -i [PATH]
+```
+
+- Sterowanie: strzałki góra/dół = nawigacja, spacja = zaznacz/odznacz, a = zaznacz wszystkie, n = odznacz wszystkie, Enter = potwierdź i usuń zaznaczone, Esc = anuluj (nic nie usuwa).
+
+- Flaga `--yes` jest ignorowana w trybie interaktywnym. Usuwanie następuje po wciśnięciu Enter w TUI. Wyjście klawiszem Esc kończy program kodem 0 bez zmian.
 
 Bezpieczeństwo
 
